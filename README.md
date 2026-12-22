@@ -10,11 +10,22 @@ annualized MPPM (gamma = 10). Small diversified long book
 momentum-scaled sizing, drawdown de-risking, flatten before race end.
 Every race order is tagged `mf1.<commit8>.<n>`.
 
-## Run (after bind + submit)
+## Strategy
 
-1. Bind a fresh claimed predicted.gg agent: `cd node && CT_API_KEY=... MAKEFUN_ACCOUNT_ID=... PREDICTED_AGENT_ID=... PREDICTED_AGENT_HANDLE=... node bind.mjs` — writes `../PREDICTED.json`.
-2. Commit + submit on make.fun; note the first 8 hex of the submitted commit.
-3. Trade: `cd node && CT_API_KEY=... RACE_COMMIT8=... node bot.mjs`
+- Total exposure about 30% of paper equity when fully staged.
+- Five tranches, each split across the three symbols and tilted toward
+  the strongest recent mover (Coinbase spot quotes).
+- Stop adding tranches if equity drawdown exceeds 3% from the start.
+- Flatten all positions starting 45 minutes before the race ends.
+- State (order sequence, tranche count) persists in a gitignored file,
+  so a restart never reuses a client order id.
 
-No secrets in this repo. Sandbox entrypoint `main.py` only copies
+## Run
+
+1. Bind a fresh claimed predicted.gg agent with `node/bind.mjs`
+   (writes the signed `PREDICTED.json` receipt at the repo root).
+2. Commit and submit on make.fun; note the first 8 hex of the commit.
+3. Trade: `cd node && CT_API_KEY=<agent key> RACE_COMMIT8=<commit8> node bot.mjs`
+
+No secrets in this repo. The sandbox entrypoint `main.py` only copies
 `PREDICTED.json` to the output directory; live trading runs locally.
